@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: laravel-app
+    env: docker
+    plan: free
+    dockerfilePath: Dockerfile.prod
+    buildCommand: composer install --no-dev --optimize-autoloader --no-interaction || true
+    startCommand: /bin/sh -lc "php-fpm -F & nginx -g 'daemon off;'"
+    healthCheckPath: /
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: 'false'
+      - key: PORT
+        value: '80'

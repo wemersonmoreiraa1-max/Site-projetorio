@@ -1,0 +1,25 @@
+FROM composer:2 AS builder
+WORKDIR /app
+COPY . /app
+RUN composer install --no-dev --optimize-autoloader --no-interaction
+
+FROM php:8.1-fpm-alpine
+RUN apk add --no-cache nginx bash supervisor
+
+# Diretório da aplicação
+WORKDIR /var/www/html
+
+# Copiar artefatos do build
+COPY --from=builder /app /var/www/html
+
+# Ajustes de permissões
+RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache || true
+
+# Copiar configuração do Nginx
+COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+
+ENV PHP_FPM_LISTEN=9000
+
+EXPOSE 80
+
+CMD ["/bin/sh","-lc","php-fpm -F & nginx -g 'daemon off;'"]
